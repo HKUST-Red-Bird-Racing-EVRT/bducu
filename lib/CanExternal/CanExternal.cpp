@@ -70,16 +70,16 @@ void CanExternal::sendVCUBDUCUData()
         can_external.sendMessage(&send_panic_frame); // Send the CAN frame to the slave
     }
 
-    uint8_t ams_state_byte = ams_state.fault_flags << 2;
+    uint8_t ams_state_byte = ams_state.fault_flags << 2; // Ignore I2C and CAN Timeout
     ams_state_byte |= static_cast<uint8_t>(ams_state.air_state) & 0x03; // Combine fault flags and AIR state into a single byte
     
     can_frame send_vcu_frame = {
         CAN_EXTERNAL_VCU_BDUCU_ADDRESS, // CAN ID for the VCU data
         4,                        // Data length code (DLC)
         ams_state_byte,                     // Placeholder data (can be customized as needed)
-        // imbalance_index (max voltage - min voltage)
         ams.scaleMaxMinVoltageToVCU(ams_state.voltage_min), // Scaled minimum voltage
         ams.scaleMaxMinTemperatureToVCU(ams_state.temperature_max), // Scaled maximum temperature
+        // imbalance_index (max voltage - min voltage)
     };
 
     can_external.sendMessage(&send_vcu_frame); // Send the CAN frame to the slave
@@ -99,14 +99,18 @@ void CanExternal::sendVCUAMSData()
 
         can_external.sendMessage(&send_panic_frame); // Send the CAN frame to the slave
     }
+
+    uint8_t ams_state_byte = ams_state.fault_flags << 2; // Ignore I2C and CAN Timeout
+    ams_state_byte |= static_cast<uint8_t>(ams_state.air_state) & 0x03; // Combine fault flags and AIR state into a single byte
     
     can_frame send_vcu_frame = {
         CAN_EXTERNAL_VCU_AMS_DATA_ADDRESS, // CAN ID for the VCU data
         8,                        // Data length code (DLC)
+        ams_state_byte,                     // Placeholder data (can be customized as needed)
         ams.scaleSOCToVCU(ams_state.battery_soc), // Scaled SOC
         ams.scaleACTSVoltageToVCU(ams_state.raw_ac_voltage), // Scaled AC voltage
         ams.scaleACTSVoltageToVCU(ams_state.raw_tc_voltage), // Scaled TC voltage
-        static_cast<uint8_t>(ams.scaleHallSensorToVCU(ams_state.coulomb_count)), // Scaled Hall sensor value
+        // static_cast<uint8_t>(ams.scaleHallSensorToVCU(ams_state.coulomb_count)), // Scaled Hall sensor value
         ams.scaleMaxMinVoltageToVCU(ams_state.voltage_max), // Scaled maximum voltage
         ams.scaleMaxMinVoltageToVCU(ams_state.voltage_min), // Scaled minimum voltage
         ams.scaleMaxMinTemperatureToVCU(ams_state.temperature_max), // Scaled maximum temperature

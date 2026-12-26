@@ -58,7 +58,7 @@ void setup()
   digitalWrite(PIN_AMS_ERR, HIGH); // Active LOW, set AMS_ERR pin HIGH initially
   can_external_helper.sendDebug(); // Send initial debug information to the host (VCU or CHARGER)
 
-  ams.setAIR(AIRState::INIT);      // Set initial AIR state to PRECHARGE
+  ams.setAIR(AIRState::INIT);      // Set initial AIR state to INIT
   can_external_helper.waitHost();  // Determine if the host is VCU or CHARGER
   ams.setAIR(AIRState::PRECHARGE); // Set initial AIR state to PRECHARGE
 }
